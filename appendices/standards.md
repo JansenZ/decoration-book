@@ -61,7 +61,8 @@ sources:
 | 标准编号与名称 | 官方 URL | 状态提示 | 引用章节 |
 | --- | --- | --- | --- |
 | GB 21455-2019《房间空气调节器能效限定值及能效等级》 | [全国标准信息公共服务平台](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=BC04CDC71AD8C36B62C0FF4AE58F633C) | 使用前核对现行状态 | [08 暖通、新风与采暖](/guide/08-hvac) |
-| ASHRAE Standard 62.1 / 62.2《Ventilation and Acceptable Indoor Air Quality》 | [ASHRAE 官方标准页面](https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2) | 使用前核对现行状态；中国大陆项目另核对当地要求 | [08 暖通、新风与采暖](/guide/08-hvac) |
+| ASHRAE Standard 62.1《Ventilation and Acceptable Indoor Air Quality》 | [ASHRAE 官方标准页面](https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2) | 使用前核对现行状态；中国大陆项目另核对当地要求 | [08 暖通、新风与采暖](/guide/08-hvac) |
+| ASHRAE Standard 62.2《Ventilation and Acceptable Indoor Air Quality in Residential Buildings》 | [ASHRAE 官方标准页面](https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2) | 使用前核对现行状态；中国大陆项目另核对当地要求 | [08 暖通、新风与采暖](/guide/08-hvac) |
 
 ## 材料、防水、涂装与室内空气
 

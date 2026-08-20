@@ -5,10 +5,24 @@ import { promisify } from 'node:util'
 import fg from 'fast-glob'
 import matter from 'gray-matter'
 import { beforeAll, describe, expect, it } from 'vitest'
+import siteConfig from '../.vitepress/config.mts'
 
 const execFileAsync = promisify(execFile)
 const root = process.cwd()
 const dist = resolve(root, '.vitepress/dist')
+const siteHref = route => `${siteConfig.base}${route.replace(/^\/+/, '')}`
+
+async function runBuildWithCurrentNode() {
+  if (process.env.npm_execpath) {
+    await execFileAsync(process.execPath, [process.env.npm_execpath, 'run', 'build'], {
+      cwd: root
+    })
+    return
+  }
+
+  const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+  await execFileAsync(npmCommand, ['run', 'build'], { cwd: root })
+}
 
 async function readDistText() {
   const files = await fg(['**/*.html', '**/*.js', '**/*.json'], { cwd: dist, onlyFiles: true })
@@ -17,9 +31,7 @@ async function readDistText() {
 
 describe('production site build', () => {
   beforeAll(async () => {
-    await execFileAsync('volta', ['run', '--node', '20.20.2', 'npm', 'run', 'build'], {
-      cwd: root
-    })
+    await runBuildWithCurrentNode()
   }, 30_000)
 
   it('publishes the home, guide, and appendix routes but no repository-only Markdown', async () => {
@@ -62,9 +74,9 @@ describe('production site build', () => {
     expect(html).toContain('把装修决策变成可复核的流程')
     expect(html).toContain('不替代专业设计、计算、检测或审批')
     expect(html).toContain('装修阶段路线图')
-    expect(html).toContain('href="/guide/"')
-    expect(html).toMatch(/href="\/guide\/01-planning(?:\.html)?"/)
-    expect(html).toContain('href="/appendices/"')
+    expect(html).toContain(`href="${siteHref('/guide/')}"`)
+    expect(html).toMatch(new RegExp(`href="${siteHref('/guide/01-planning')}(?:\\.html)?"`))
+    expect(html).toContain(`href="${siteHref('/appendices/')}"`)
   })
 
   it('renders the chapter date derived from its frontmatter', async () => {

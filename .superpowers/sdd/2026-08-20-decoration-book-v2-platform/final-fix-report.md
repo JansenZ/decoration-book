@@ -56,3 +56,29 @@
 - 本轮没有 push、合并 `main` 或触发真实 GitHub Pages 部署；`/decoration-book/` 已通过 unit/build 验证，但最终托管环境中的 404 fallback 与子路径跳转仍需部署后 smoke test。
 - 既有 print CSS 被保留且构建通过；当前 in-app browser 不提供分页媒体/打印预览，因此 named-page 的实际打印表现仍属于部署后人工验证边界。
 - 没有已知的代码或内容 blocker。
+
+## Scoped re-review follow-up — CI build-test portability
+
+### Finding and root cause
+
+- `tests/site-build.test.mjs` 在测试进程中硬编码调用 `volta run --node 20.20.2 npm run build`，而 GitHub Actions workflow 只安装 Node/npm，没有安装 Volta CLI。
+- 同一测试把首页入口断言写成根路径 `/guide/`、`/guide/01-planning` 和 `/appendices/`；GitHub Actions 自动选择 `/decoration-book/` base，因此 CI 产物正确、断言却错误。
+
+### RED → GREEN
+
+- RED：`GITHUB_ACTIONS=true npm test` 得到 1 failed / 39 passed；唯一失败为首页期望 `href="/guide/"`，实际是 `href="/decoration-book/guide/"`。
+- 修复：构建 helper 优先用当前测试进程的 `process.execPath` 执行 `process.env.npm_execpath`，只在不经 npm 启动时回退当前 PATH 中的 `npm`/`npm.cmd`，不再引用或要求 Volta。首页链接期望从 `.vitepress/config.mts` 的实际 `siteConfig.base` 生成。
+- Focused GREEN：`GITHUB_ACTIONS=true npx vitest run tests/site-build.test.mjs` 为 5/5，并确认测试文件无 `volta` 字符串。
+
+### Follow-up verification
+
+- `npm test`：8 files、40 tests，全部通过。
+- `GITHUB_ACTIONS=true npm test`：8 files、40 tests，全部通过。
+- `npm run build`：退出 0。
+- `GITHUB_ACTIONS=true npm run build`：退出 0，使用 `/decoration-book/` base。
+- `npm run check:content` 与 `git diff --check`：退出 0。
+- 范围仅含 `tests/site-build.test.mjs` 与本报告；没有产品代码、内容或 workflow 变更。
+
+### Follow-up concerns
+
+- 无已知 blocker；GitHub Actions 仍需在下一次真实远端运行中完成最终 smoke confirmation，本轮未 push 或触发 workflow。

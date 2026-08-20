@@ -131,6 +131,36 @@ describe('content audit', () => {
     }))
   })
 
+  it('reports missing relative markdown links with an optional title', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter(), '[缺失页面](./missing.md "页面标题")')
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/chapter.md',
+      rule: 'relative-link',
+      message: expect.stringContaining('./missing.md')
+    }))
+  })
+
+  it('reports sources with malformed HTTPS URLs', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter({
+        sources: [{ title: '官方来源', url: 'https://' }]
+      }))
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/chapter.md',
+      rule: 'frontmatter',
+      message: expect.stringContaining('sources')
+    }))
+  })
+
   it('reports banned unsafe phrases', async () => {
     const rootDir = await createContentRoot({
       'guide/chapter.md': markdown(completeFrontmatter(), '不要使用磁铁测试（不吸）。')

@@ -22,10 +22,23 @@ const REQUIRED_FRONTMATTER_KEYS = [
 ]
 
 const RISK_LEVELS = new Set(['low', 'medium', 'high'])
-const LOCAL_MARKDOWN_LINK = /\[[^\]]*\]\((?![a-z]+:\/\/|\/|#)([^)\s]+\.md(?:#[^)\s]*)?)\)/gi
+const LOCAL_MARKDOWN_LINK = /\[[^\]]*\]\((?![a-z]+:\/\/|\/|#)([^)\s]+\.md(?:#[^)\s]*)?)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\)/gi
 
 function createIssue(file, rule, message) {
   return { file, rule, message }
+}
+
+function isHttpsUrlWithHost(value) {
+  if (typeof value !== 'string') {
+    return false
+  }
+
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.host !== ''
+  } catch {
+    return false
+  }
 }
 
 function auditFrontmatter(file, data) {
@@ -46,7 +59,7 @@ function auditFrontmatter(file, data) {
 
   if (Array.isArray(data.sources)) {
     data.sources.forEach((source, index) => {
-      if (!source || typeof source.title !== 'string' || source.title.trim() === '' || typeof source.url !== 'string' || !source.url.startsWith('https://')) {
+      if (!source || typeof source.title !== 'string' || source.title.trim() === '' || !isHttpsUrlWithHost(source.url)) {
         issues.push(createIssue(file, 'frontmatter', `sources[${index}] must contain a title and an https:// URL`))
       }
     })

@@ -1,0 +1,19 @@
+{
+  "name": "decoration-book",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "test": "vitest run",
+    "build": "vitepress build",
+    "check:content": "node scripts/content-audit.mjs"
+  },
+  "devDependencies": {
+    "fast-glob": "3.3.3",
+    "gray-matter": "4.0.3",
+    "vitepress": "1.6.4",
+    "vitest": "4.1.11"
+  },
+  "engines": { "node": ">=20" },
+  "volta": { "node": "20.20.2" }
+}

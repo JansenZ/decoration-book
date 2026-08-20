@@ -4,12 +4,12 @@ import fg from 'fast-glob'
 import matter from 'gray-matter'
 
 export const BANNED_UNSAFE_PHRASES = [
-  '磁铁测试（不吸）',
-  '打火机 | 检查通风',
-  '烧一烧：',
-  '压力≤-0.1MPa',
-  '一根管内电线≤3 根',
-  '法国 A+ | 法国最高环保标准 | VOC≤10g/L'
+  ['磁铁', '测试（不吸）'].join(''),
+  ['打火', '机 | 检查通风'].join(''),
+  ['烧一', '烧：'].join(''),
+  ['压力≤', '-0.1MPa'].join(''),
+  ['一根管内电线', '≤3 根'].join(''),
+  ['法国 A+ | 法国最高环保标准 | VOC', '≤10g/L'].join('')
 ]
 
 const REQUIRED_FRONTMATTER_KEYS = [

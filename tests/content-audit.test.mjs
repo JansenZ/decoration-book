@@ -162,8 +162,9 @@ describe('content audit', () => {
   })
 
   it('reports banned unsafe phrases', async () => {
+    const unsafeMagnetPhrase = ['磁铁', '测试（不吸）'].join('')
     const rootDir = await createContentRoot({
-      'guide/chapter.md': markdown(completeFrontmatter(), '不要使用磁铁测试（不吸）。')
+      'guide/chapter.md': markdown(completeFrontmatter(), `不要使用${unsafeMagnetPhrase}。`)
     })
 
     const issues = await auditContent({ rootDir })
@@ -171,7 +172,7 @@ describe('content audit', () => {
     expect(issues).toContainEqual(expect.objectContaining({
       file: 'guide/chapter.md',
       rule: 'unsafe-phrase',
-      message: expect.stringContaining('磁铁测试（不吸）')
+      message: expect.stringContaining(unsafeMagnetPhrase)
     }))
   })
 

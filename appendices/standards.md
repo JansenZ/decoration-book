@@ -72,7 +72,7 @@ sources:
 | GB 55030-2022《建筑与市政工程防水通用规范》 | [全国标准信息公共服务平台检索入口](https://openstd.samr.gov.cn/bzgk/gb/index) | 使用前核对现行状态；按编号检索 | [05 泥瓦与防水](/guide/05-tiling-waterproofing) |
 | GB/T 39600-2021《人造板及其制品甲醛释放量分级》 | [全国标准信息公共服务平台](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=F5BCAEB886FB1417F12395B61AFDB178) | 使用前核对现行状态 | [06 木作、吊顶与地面](/guide/06-carpentry-flooring) |
 | GB 18580-2017《室内装饰装修材料 人造板及其制品中甲醛释放限量》 | [全国标准信息公共服务平台](https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=D4A17611BA659609DEEC0C319A1F4CC5) | 使用前核对现行状态 | [06 木作、吊顶与地面](/guide/06-carpentry-flooring) |
-| 法国 2011 年 4 月 19 日法令《建筑和装饰产品挥发性污染物排放标签》 | [法国政府 Legifrance 法令全文](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000024194500/) | 使用前核对现行状态 | [07 墙面与涂装](/guide/07-painting) |
+| 法国 2011 年 4 月 19 日法令《Arrêté du 19 avril 2011 relatif à l'étiquetage des produits de construction ou de revêtement de mur ou de sol et des peintures et vernis sur leurs émissions de polluants volatils》（建筑和装饰产品挥发性污染物排放标签） | [法国政府 Legifrance 法令全文](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000024194500/) | 使用前核对现行状态 | [07 墙面与涂装](/guide/07-painting) |
 | GB/T 18883-2022《室内空气质量标准》 | [全国标准信息公共服务平台元数据](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=6188E23AE55E8F557043401FC2EDC436)；[西藏自治区生态环境厅公开全文](https://ee.xizang.gov.cn/ywgz/fgbz/bz/202312/P020231214413488487115.pdf) | 使用前核对现行状态 | [12 分阶段验收与入住](/guide/12-acceptance-move-in) |
 
 ## 项目复核记录

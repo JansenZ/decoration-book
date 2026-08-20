@@ -14,3 +14,9 @@ export const NAV_ITEMS = [
 ]
 
 export const SIDEBAR_ITEMS = NAV_ITEMS.map(item => ({ ...item }))
+
+export const TOP_NAV_ITEMS = [
+  { text: '使用说明', link: '/guide/' },
+  { text: '装修指南', link: '/guide/01-planning' },
+  { text: '附录', link: '/appendices/' }
+]

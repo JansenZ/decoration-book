@@ -6,7 +6,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { auditContent } from '../scripts/content-audit-lib.mjs'
+import {
+  auditContent,
+  BANNED_UNSAFE_PHRASES
+} from '../scripts/content-audit-lib.mjs'
 
 const temporaryRoots = []
 const execFileAsync = promisify(execFile)
@@ -34,7 +37,7 @@ function completeFrontmatter(overrides = {}) {
     lastReviewed: '2026-08-20',
     riskLevel: 'low',
     scope: '测试范围',
-    sources: [{ title: '官方来源', url: 'https://example.gov/source' }],
+    sources: [{ title: '官方来源', url: 'https://openstd.samr.gov.cn/bzgk/gb/index' }],
     ...overrides
   }
 }
@@ -161,6 +164,60 @@ describe('content audit', () => {
     }))
   })
 
+  it('reports required metadata with empty or incorrect value types', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter({
+        title: '   ',
+        description: 42,
+        scope: null
+      }))
+    })
+
+    const issues = await auditContent({ rootDir })
+    const messages = issues
+      .filter(issue => issue.rule === 'frontmatter')
+      .map(issue => issue.message)
+
+    expect(messages).toEqual(expect.arrayContaining([
+      'title must be a non-empty string',
+      'description must be a non-empty string',
+      'scope must be a non-empty string'
+    ]))
+  })
+
+  it('reports a review date that is not an exact valid YYYY-MM-DD value', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter({ lastReviewed: '2026/08/20' }))
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/chapter.md',
+      rule: 'frontmatter',
+      message: 'lastReviewed must be a valid date in YYYY-MM-DD format'
+    }))
+  })
+
+  it('rejects a lookalike host that is not an approved official or first-party source', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter({
+        sources: [{
+          title: '伪装的标准来源',
+          url: 'https://openstd.samr.gov.cn.evil.example/bzgk/gb/index'
+        }]
+      }))
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/chapter.md',
+      rule: 'source-host',
+      message: expect.stringContaining('openstd.samr.gov.cn.evil.example')
+    }))
+  })
+
   it('reports banned unsafe phrases', async () => {
     const unsafeMagnetPhrase = ['磁铁', '测试（不吸）'].join('')
     const rootDir = await createContentRoot({
@@ -173,6 +230,101 @@ describe('content audit', () => {
       file: 'guide/chapter.md',
       rule: 'unsafe-phrase',
       message: expect.stringContaining(unsafeMagnetPhrase)
+    }))
+  })
+
+  it('exports all six runtime-assembled unsafe phrases and reports every match', async () => {
+    const expectedPhrases = [
+      ['磁铁', '测试（不吸）'].join(''),
+      ['打火机', ' | 检查通风'].join(''),
+      ['烧一', '烧：'].join(''),
+      ['压力≤', '-0.1MPa'].join(''),
+      ['一根管内电线', '≤3 根'].join(''),
+      ['法国 A+ | 法国最高环保标准 | VOC', '≤10g/L'].join('')
+    ]
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter(), expectedPhrases.join('\n'))
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(BANNED_UNSAFE_PHRASES).toEqual(expectedPhrases)
+    expect(issues.filter(issue => issue.rule === 'unsafe-phrase'))
+      .toEqual(expectedPhrases.map(phrase => ({
+        file: 'guide/chapter.md',
+        rule: 'unsafe-phrase',
+        message: `contains banned unsafe phrase: ${phrase}`
+      })))
+  })
+
+  it('reports missing root-relative VitePress routes', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(completeFrontmatter(), '[不存在的页面](/guide/missing)')
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/chapter.md',
+      rule: 'internal-route',
+      message: expect.stringContaining('/guide/missing')
+    }))
+  })
+
+  it('reports missing anchors on root-relative and same-page links', async () => {
+    const rootDir = await createContentRoot({
+      'guide/chapter.md': markdown(
+        completeFrontmatter(),
+        '## 本节\n\n[本节](#本节)\n\n[缺失跨页锚点](/appendices/target#不存在)\n\n[缺失本页锚点](#也不存在)'
+      ),
+      'appendices/target.md': markdown(completeFrontmatter(), '## 存在的段落')
+    })
+
+    const issues = await auditContent({ rootDir })
+    const anchorIssues = issues.filter(issue => issue.rule === 'internal-anchor')
+
+    expect(anchorIssues).toHaveLength(2)
+    expect(anchorIssues.map(issue => issue.message)).toEqual(expect.arrayContaining([
+      expect.stringContaining('/appendices/target#不存在'),
+      expect.stringContaining('#也不存在')
+    ]))
+  })
+
+  it('requires the two exact safe equations in the budget chapter', async () => {
+    const rootDir = await createContentRoot({
+      'guide/11-budget-contract.md': markdown(
+        completeFrontmatter(),
+        '可分配预算 = 总资金 - 应急备用金'
+      )
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/11-budget-contract.md',
+      rule: 'budget-equation',
+      message: expect.stringContaining('各专业预算之和 = 可分配预算')
+    }))
+  })
+
+  it('rejects an old 110-percent budget formula even when safe equations are present', async () => {
+    const rootDir = await createContentRoot({
+      'guide/11-budget-contract.md': markdown(
+        completeFrontmatter(),
+        [
+          '可分配预算 = 总资金 - 应急备用金',
+          '各专业预算之和 = 可分配预算',
+          '总预算 = 基础预算 × 110%'
+        ].join('\n')
+      )
+    })
+
+    const issues = await auditContent({ rootDir })
+
+    expect(issues).toContainEqual(expect.objectContaining({
+      file: 'guide/11-budget-contract.md',
+      rule: 'budget-equation',
+      message: expect.stringContaining('110%')
     }))
   })
 

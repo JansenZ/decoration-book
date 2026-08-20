@@ -191,6 +191,11 @@ body {
   background: #e4f1ea;
 }
 
+.risk-unknown {
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+}
+
 .dark .risk-high {
   color: #ffb5aa;
   background: rgba(167, 65, 54, 0.18);
@@ -206,14 +211,34 @@ body {
   background: rgba(52, 128, 96, 0.18);
 }
 
+.VPHome {
+  background:
+    radial-gradient(circle at 84% 5%, color-mix(in srgb, var(--vp-c-brand-soft) 72%, transparent), transparent 30rem),
+    linear-gradient(180deg, color-mix(in srgb, var(--vp-c-bg-alt) 62%, var(--vp-c-bg)) 0, var(--vp-c-bg) 34rem);
+}
+
 .VPHero {
-  padding-top: 72px !important;
-  padding-bottom: 56px !important;
+  padding-top: 54px !important;
+  padding-bottom: 34px !important;
 }
 
 .VPHero .name,
 .VPHero .text {
   letter-spacing: -0.035em;
+}
+
+.VPHero .text {
+  max-width: 720px;
+}
+
+.VPHero .tagline {
+  max-width: 760px;
+  color: var(--vp-c-text-2);
+  line-height: 1.72;
+}
+
+.VPHero .actions {
+  padding-top: 24px;
 }
 
 .VPFeature {
@@ -222,10 +247,89 @@ body {
   box-shadow: 0 12px 32px rgba(54, 48, 40, 0.05);
 }
 
+.VPFeature .title {
+  letter-spacing: -0.01em;
+}
+
+.VPFeature .details {
+  line-height: 1.72;
+}
+
+.VPHome .vp-doc.container {
+  max-width: 1152px;
+  padding-top: 22px;
+  padding-bottom: 88px;
+}
+
+.home-guide {
+  display: grid;
+  gap: 28px;
+}
+
+.home-boundary,
+.home-quick {
+  padding: 28px 30px;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--vp-c-bg-elv) 94%, transparent);
+}
+
+.home-boundary {
+  border-left: 4px solid #9a5c3f;
+}
+
+.home-guide h2 {
+  margin: 0.3rem 0 0.8rem;
+  border: 0;
+  padding: 0;
+  letter-spacing: -0.02em;
+}
+
+.home-guide p {
+  margin: 0;
+}
+
+.home-eyebrow {
+  color: var(--vp-c-brand-1);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.home-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.home-quick-grid a {
+  display: grid;
+  gap: 7px;
+  padding: 18px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.home-quick-grid a:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+}
+
+.home-quick-grid span {
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
 @media (max-width: 768px) {
   .VPHero {
-    padding-top: 52px !important;
-    padding-bottom: 40px !important;
+    padding-top: 34px !important;
+    padding-bottom: 26px !important;
   }
 
   .VPHero .heading {
@@ -250,12 +354,34 @@ body {
   .chapter-meta .risk-level {
     width: fit-content;
   }
+
+  .VPHero .tagline {
+    line-height: 1.62;
+  }
+
+  .VPHero .actions {
+    padding-top: 18px;
+  }
+
+  .VPHome .vp-doc.container {
+    padding-top: 16px;
+    padding-bottom: 56px;
+  }
+
+  .home-boundary,
+  .home-quick {
+    padding: 22px 20px;
+  }
+
+  .home-quick-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 420px) {
   .VPHero {
-    padding-top: 40px !important;
-    padding-bottom: 32px !important;
+    padding-top: 26px !important;
+    padding-bottom: 22px !important;
   }
 
   .chapter-meta {
